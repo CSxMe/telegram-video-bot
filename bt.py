@@ -13,7 +13,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def handle_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
     os.makedirs("downloads", exist_ok=True)
-    os.makedirs("outputs", exist_ok=True")
+    os.makedirs("outputs", exist_ok=True)
 
     await update.message.reply_text("Downloading video...")
 
