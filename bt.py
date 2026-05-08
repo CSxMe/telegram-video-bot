@@ -71,7 +71,7 @@ def main():
     app.add_handler(MessageHandler(filters.VIDEO | filters.Document.VIDEO, handle_video))
 
     print("Bot started...")
-    app.run_polling(drop_pending_updates=True)
+   app.run_polling(drop_pending_updates=True, close_loop=False)
 
 if __name__ == "__main__":
     main()
