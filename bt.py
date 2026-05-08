@@ -1,104 +1,66 @@
-from telegram import Update
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    MessageHandler,
-    filters,
-    ContextTypes
-)
-
-from dotenv import load_dotenv
 import os
-import subprocess
-import uuid
+import logging
+import asyncio
+from telegram import Update
+from telegram.ext import ApplicationBuilder, ContextTypes, MessageHandler, filters, CommandHandler
+import yt_dlp
 
-load_dotenv()
+# Replace with your token from @BotFather
+BOT_TOKEN = 'YOUR_BOT_TOKEN_HERE'
 
-TOKEN = os.getenv("BOT_TOKEN")
-
+# Set up basic logging
+logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "Bot is working! Send me a video."
-    )
+    """Greets the user and explains the bot's function."""
+    await update.message.reply_text("Send me a TikTok link and I'll send you the video without a watermark!")
 
+async def download_tiktok(url):
+    """Downloads the TikTok video without a watermark using yt-dlp."""
+    ydl_opts = {
+        'format': 'bestvideo+bestaudio/best',
+        'outtmpl': 'downloads/%(id)s.%(ext)s',  # Saves files in a 'downloads' folder
+        'quiet': True,
+        'no_warnings': True,
+    }
+    
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        file_path = ydl.prepare_filename(info)
+        return file_path
 
-async def handle_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    os.makedirs("downloads", exist_ok=True)
-    os.makedirs("outputs", exist_ok=True)
-
-    await update.message.reply_text("Downloading video...")
-
-    video_id = str(uuid.uuid4())
-
-    input_path = f"downloads/{video_id}.mp4"
-    output_path = f"outputs/{video_id}_blurred.mp4"
-
-    if update.message.video:
-        tg_file = await update.message.video.get_file()
-
-    elif update.message.document:
-        tg_file = await update.message.document.get_file()
-
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Processes incoming messages for TikTok links."""
+    text = update.message.text
+    if "tiktok.com" in text:
+        msg = await update.message.reply_text("⏳ Processing your video...")
+        try:
+            # Download the video
+            file_path = await download_tiktok(text)
+            
+            # Send the video back to the user
+            with open(file_path, 'rb') as video:
+                await update.message.reply_video(video=video, caption="Here is your video!")
+            
+            # Clean up: remove the file from your server after sending
+            os.remove(file_path)
+            await msg.delete()
+            
+        except Exception as e:
+            logging.error(f"Error: {e}")
+            await update.message.reply_text("Sorry, I couldn't process that video. Make sure the link is correct.")
     else:
-        await update.message.reply_text("No video detected.")
-        return
+        await update.message.reply_text("Please send a valid TikTok link.")
 
-    await tg_file.download_to_drive(input_path)
+if __name__ == '__main__':
+    # Ensure the downloads directory exists
+    if not os.path.exists('downloads'):
+        os.makedirs('downloads')
 
-    await update.message.reply_text("Processing video...")
-
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-i", input_path,
-        "-filter_complex",
-        "[0:v]crop=170:120:300:720,boxblur=20[blur];[0:v][blur]overlay=300:720",
-        "-c:a", "copy",
-        output_path
-    ]
-
-    subprocess.run(cmd, check=True)
-
-    await update.message.reply_text("Sending result...")
-
-    with open(output_path, "rb") as video:
-        await update.message.reply_video(video=video)
-
-    await update.message.reply_text("Done!")
-
-    try:
-        os.remove(input_path)
-        os.remove(output_path)
-    except:
-        pass
-
-
-def main():
-
-    if not TOKEN:
-        print("ERROR: BOT_TOKEN not found")
-        return
-
-    app = Application.builder().token(TOKEN).build()
-
-    app.add_handler(CommandHandler("start", start))
-
-    app.add_handler(
-        MessageHandler(
-            filters.VIDEO | filters.Document.VIDEO,
-            handle_video
-        )
-    )
-
-    print("Bot started...")
-
-    app.run_polling(
-        drop_pending_updates=True,
-        close_loop=False
-    )
-
-
-if __name__ == "__main__":
-    main()
+    application = ApplicationBuilder().token(BOT_TOKEN).build()
+    
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(MessageHandler(filters.TEXT & (~filters.COMMAND), handle_message))
+    
+    print("Bot is starting...")
+    application.run_polling()
