@@ -6,7 +6,7 @@ from telegram.ext import ApplicationBuilder, ContextTypes, MessageHandler, filte
 import yt_dlp
 
 # Replace with your token from @BotFather
-BOT_TOKEN = '8666298238:AAF8XRFVQzrMSBGVJZEB7iafhyH2YHqvyCw'
+BOT_TOKEN = 'Replace with your token from @BotFather'
 
 # Set up basic logging
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
