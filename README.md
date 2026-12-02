@@ -1,10 +1,10 @@
-# TikTok Watermark Remover Bot
+# CMP Watermark Remover Bot
 
 A simple Telegram bot that helps users download TikTok videos without watermarks.
 
 ## Features
 
-- Remove TikTok watermarks from supported videos.
+- Remove CMP watermarks from supported videos.
 - Easy-to-use Telegram interface.
 - Fast video processing.
 - No complicated commands required.
@@ -13,7 +13,7 @@ A simple Telegram bot that helps users download TikTok videos without watermarks
 
 Tested and demonstrated in a TikTok video.
 
-🎥 Demo: [Add TikTok video link here]
+🎥 Demo: [Add CMP video link here]
 
 ## Usage
 
