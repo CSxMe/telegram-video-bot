@@ -31,6 +31,8 @@ Tested and demonstrated in a TikTok video.
 ## Disclaimer
 
 Use this bot only with videos you own or have permission to process. Respect creators' rights and original attribution.
+##IMP :
+I have a video of Islam Slimani playing football. The video is on TikTok. You can try using the script on it to test whether it works. Feel free to test it yourself!
 
 ## License
 
